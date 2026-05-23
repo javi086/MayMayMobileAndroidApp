@@ -1,6 +1,7 @@
 package com.jj.maymay.data
 import androidx.room.*
 import com.jj.maymay.model.BusinessBudget
+import com.jj.maymay.model.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
