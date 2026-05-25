@@ -19,12 +19,18 @@ import com.jj.maymay.viewModel.TransactionViewModel
 
 @Composable
 fun InputScreen(viewModel: TransactionViewModel){
+    val transactionName by remember { mutableStateOf("") }
     var articleName by remember { mutableStateOf("") }
     var price by remember { mutableStateOf("") }
     var placeName by remember { mutableStateOf("") }
     var currentCategory by remember { mutableStateOf(Category.OTHER) }
 
     Column(modifier = Modifier.padding(16.dp)) {
+        OutlinedTextField(
+            value = transactionName,
+            onValueChange = { articleName = it },
+            label = { Text("Transaction Name") }
+        )
         OutlinedTextField(
             value = articleName,
             onValueChange = { articleName = it },
@@ -50,6 +56,7 @@ fun InputScreen(viewModel: TransactionViewModel){
         Button(onClick = {
             val newTransaction = Transaction(
                 budgetId = 1, // Hardcoded for MVP
+                transactionName = transactionName,
                 placeName = "Store", // Simplified for now
                 articleName = articleName,
                 category = currentCategory.name,
