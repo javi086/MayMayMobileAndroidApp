@@ -53,9 +53,8 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
-    val room_version = "2.6.1"
-    implementation("androidx.room:room-runtime:$room_version")
-    implementation("androidx.room:room-ktx:$room_version") // Essential for Kotlin support
-    implementation("androidx.lifecycle:lifecycle-runtime-compose")
-    ksp("androidx.room:room-compiler:$room_version") // This generates the "clerk" code for you
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    ksp(libs.androidx.room.compiler)
 }
