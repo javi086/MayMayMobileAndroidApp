@@ -6,7 +6,7 @@ import androidx.room.RoomDatabase
 import com.jj.maymay.model.BusinessBudget
 import com.jj.maymay.model.Transaction
 
-@Database(entities = [BusinessBudget::class, Transaction::class], version = 1)
+@Database(entities = [BusinessBudget::class, Transaction::class], version = 2)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun appDao(): AppDao
 
@@ -22,7 +22,9 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "maymay_database"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration(true)
+                    .build()
                 INSTANCE = instance
                 instance
             }

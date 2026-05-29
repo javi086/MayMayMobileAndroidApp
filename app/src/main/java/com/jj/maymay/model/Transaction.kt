@@ -19,7 +19,7 @@ import java.util.Locale
 data class Transaction(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val transactionName: String,
-    val budgetId: Long,
+    val budgetId: Long = 1,
     val placeName: String,
     val articleName: String,
     val category: String,
