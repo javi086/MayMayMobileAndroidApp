@@ -8,7 +8,7 @@ import java.util.Date
 import java.util.Locale
 
 @Entity(
-    tableName = "transaction_table",
+    tableName = "transaction_header",
     foreignKeys = [ForeignKey(
         entity = BusinessBudget::class,
         parentColumns = ["id"],
@@ -16,18 +16,14 @@ import java.util.Locale
         onDelete = ForeignKey.CASCADE // If budget is deleted, delete transactions too
     )]
 )
-data class Transaction(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val transactionName: String,
+data class TransactionHeader(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val transactionName: String = "",
     val budgetId: Long = 1,
-    val placeName: String,
-    val articleName: String,
-    val category: String,
-    val unitType: String,
-    val quantity: Double,
-    val pricePerUnit: Double,
-    val subtotal: Double,
-    val date: Long
+    val placeName: String = "",
+    val date: Long = System.currentTimeMillis(),
+    val total: Double? = 0.0
 ){
     val formattedDate: String
         get() {
