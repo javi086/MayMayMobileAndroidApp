@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.jj.maymay.data.TransactionRepository
 import com.jj.maymay.data.database.AppDatabase
 import com.jj.maymay.data.TransactionViewModelFactory
+import com.jj.maymay.data.repository.BudgetRepository
 import com.jj.maymay.ui.theme.MayMayTheme
 import com.jj.maymay.view.navigation.NavGraphController
 import com.jj.maymay.viewModel.TransactionViewModel
@@ -17,8 +18,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         
         val database = AppDatabase.getDatabase(this)
-        val repository = TransactionRepository(database.appDao())
-        val factory = TransactionViewModelFactory(repository)
+        val transactionRepository = TransactionRepository(database.appDao())
+        val budgetRepository = BudgetRepository(database.appDao())
+        val factory = TransactionViewModelFactory(transactionRepository, budgetRepository = budgetRepository)
         val viewModel = ViewModelProvider(this, factory)[TransactionViewModel::class.java]
         
         enableEdgeToEdge()

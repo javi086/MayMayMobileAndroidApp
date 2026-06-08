@@ -7,10 +7,6 @@ import kotlinx.coroutines.flow.Flow
 
 class TransactionRepository(private val dao: AppDao) {
 
-    /*************************
-     * Budget
-     *************************/
-
 
 
     /*************************

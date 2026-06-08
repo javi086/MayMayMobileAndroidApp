@@ -1,5 +1,6 @@
 package com.jj.maymay.view.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -11,17 +12,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.jj.maymay.view.components.DetailRow
+import com.jj.maymay.view.navigation.Routes
 import com.jj.maymay.viewModel.TransactionViewModel
 
+@SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DetailTransactionScreen(
+fun ConfirmTransactionScreen(
     viewModel: TransactionViewModel,
-    navController: NavController,
-    transactionId: Long
+    navController: NavController
 ) {
-    val transaction by viewModel.getTransactionsById(transactionId).collectAsState(initial = null)
-    val itemsState by viewModel.getItemsForTransactionById(transactionId).collectAsState(initial = null)
+    val header = viewModel.activeHeader
+    val items = viewModel.activeItems
+
 
     Scaffold(
         topBar = {
@@ -33,28 +37,20 @@ fun DetailTransactionScreen(
             )
         }
     ) { padding ->
-        val currentTransaction = transaction
-        val currentItems = itemsState
-
-        if (currentTransaction != null && currentItems != null) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(16.dp)
-            ) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            LazyColumn(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
                 item {
                     Text(
-                        text = currentTransaction.transactionName,
+                        text = header?.transactionName ?: "No name assigned",
                         style = MaterialTheme.typography.headlineMedium
                     )
                     DetailRow(
                         label = "Place",
-                        value = currentTransaction.placeName
+                        value = header?.placeName ?: "No place assigned"
                     )
                     DetailRow(
                         label = "Date",
-                        value = currentTransaction.formattedDate
+                        value = header?.formattedDate ?: System.currentTimeMillis().toString()
                     )
                     Spacer(modifier = Modifier.height(16.dp))
 
@@ -65,16 +61,11 @@ fun DetailTransactionScreen(
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                 }
 
-                items(currentItems) { item ->
-                    if (item != null) {
+                items(items) { item ->
                         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                             DetailRow(
                                 label = "Article",
                                 value = item.itemName
-                            )
-                            DetailRow(
-                                label = "Category",
-                                value = item.category
                             )
                             DetailRow(
                                 label = "Quantity",
@@ -84,23 +75,37 @@ fun DetailTransactionScreen(
                                 label = "Price",
                                 value = "$${item.pricePerUnit}"
                             )
+                            DetailRow(
+                                label = "Subtotal",
+                                value = "$${String.format("%.2f", item.quantity * item.pricePerUnit)}"
+                            )
                             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                         }
                     }
-                }
 
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
                     DetailRow(
                         label = "Total",
-                        value = "$${currentTransaction.total}"
+                        value = "$${String.format("%.2f", viewModel.transactionTotal)}"
                     )
                 }
             }
-        } else {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+            Button(
+                onClick = {
+                viewModel.commitFullTransactionToDb {
+                    navController.navigate(Routes.HISTORY_SCREEN) {
+                        popUpTo(Routes.HISTORY_SCREEN) { inclusive = true }
+                    }
+                }
+            },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Text("Confirm & Save")
             }
         }
     }
 }
+

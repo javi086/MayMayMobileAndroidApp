@@ -24,5 +24,6 @@ data class TransactionItem(
     val category: String = "",
     val unitType: String = "",
     val quantity: Double = 0.0,
-    val pricePerUnit: Double = 0.0
+    val pricePerUnit: Double = 0.0,
+    val subtotal: Double = 0.0
 )

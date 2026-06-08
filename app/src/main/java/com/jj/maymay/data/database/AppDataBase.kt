@@ -9,7 +9,7 @@ import com.jj.maymay.model.BusinessBudget
 import com.jj.maymay.model.TransactionHeader
 import com.jj.maymay.model.TransactionItem
 
-@Database(entities = [BusinessBudget::class, TransactionHeader::class, TransactionItem::class], version = 3)
+@Database(entities = [BusinessBudget::class, TransactionHeader::class, TransactionItem::class], version = 7)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun appDao(): AppDao
 

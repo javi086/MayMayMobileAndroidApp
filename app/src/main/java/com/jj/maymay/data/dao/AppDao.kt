@@ -17,10 +17,10 @@ interface AppDao {
     *       Budget Operations
     ************************************/
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    suspend fun insertBudget(budget: BusinessBudget)
+    suspend fun insertBudget(budget: BusinessBudget): Long
 
-    @Query("SELECT * FROM budget_table WHERE id = 1")
-    fun getBudget(): Flow<BusinessBudget>
+    @Query("SELECT * FROM budget_table WHERE id = :id")
+    fun getBudget(id: Long): Flow<BusinessBudget>
 
     /************************************
      *  Transaction Header Operations

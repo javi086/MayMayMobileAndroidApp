@@ -20,7 +20,7 @@ data class TransactionHeader(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val transactionName: String = "",
-    val budgetId: Long = 1,
+    val budgetId: Long = 0,
     val placeName: String = "",
     val date: Long = System.currentTimeMillis(),
     val total: Double? = 0.0

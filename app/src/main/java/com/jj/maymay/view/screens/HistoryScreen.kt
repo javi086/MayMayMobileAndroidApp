@@ -1,5 +1,6 @@
 package com.jj.maymay.view.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,11 +20,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.jj.maymay.viewModel.TransactionViewModel
+@SuppressLint("SuspiciousIndentation", "DefaultLocale")
 @Composable
 fun HistoryScreen(
     viewModel: TransactionViewModel,
-    navController: NavController,
-    onTransactionClick: (Long) -> Unit
+    navController: NavController
 ) {
     val transactionList by viewModel.transactions.collectAsStateWithLifecycle(initialValue = emptyList())
 
@@ -40,7 +41,7 @@ fun HistoryScreen(
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                             ),
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            onClick = { onTransactionClick(transaction.id) }
+                            onClick = { /**/ }
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Row(
@@ -49,6 +50,10 @@ fun HistoryScreen(
                                 ) {
                                     Text(
                                         text = transaction.transactionName,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                    Text(
+                                        text = "$${String.format("%.2f", transaction.total)}",
                                         style = MaterialTheme.typography.labelSmall
                                     )
                                     Text(

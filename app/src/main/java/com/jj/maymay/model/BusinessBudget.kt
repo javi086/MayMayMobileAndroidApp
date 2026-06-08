@@ -7,6 +7,5 @@ import androidx.room.PrimaryKey
 data class BusinessBudget(
     @PrimaryKey (autoGenerate = true)
     val id: Long = 0, 
-    val initialBudgetAmount: Double,
-    val description: String // This will be the name assigned to the budget such as "Monthly Market Supplies"
+    val initialBudgetAmount: Double = 0.0
 )
