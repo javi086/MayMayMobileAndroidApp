@@ -6,11 +6,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.jj.maymay.view.components.DetailRow
 import com.jj.maymay.view.navigation.Routes
@@ -23,8 +23,9 @@ fun ConfirmTransactionScreen(
     viewModel: TransactionViewModel,
     navController: NavController
 ) {
-    val header = viewModel.activeHeader
-    val items = viewModel.activeItems
+    val header by viewModel.activeHeader.collectAsStateWithLifecycle()
+    val items by viewModel.activeItems.collectAsStateWithLifecycle()
+    val total by viewModel.transactionTotal.collectAsStateWithLifecycle()
 
 
     Scaffold(
@@ -87,7 +88,7 @@ fun ConfirmTransactionScreen(
                     Spacer(modifier = Modifier.height(16.dp))
                     DetailRow(
                         label = "Total",
-                        value = "$${String.format("%.2f", viewModel.transactionTotal)}"
+                        value = "$${String.format("%.2f", total)}"
                     )
                 }
             }

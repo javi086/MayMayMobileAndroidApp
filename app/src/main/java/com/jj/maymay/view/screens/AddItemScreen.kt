@@ -1,5 +1,6 @@
 package com.jj.maymay.view.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,24 +13,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.jj.maymay.model.BusinessBudget
 import com.jj.maymay.model.TransactionItem
 import com.jj.maymay.view.components.FormTextField
 import com.jj.maymay.viewModel.TransactionViewModel
 import com.jj.maymay.model.Category
-import com.jj.maymay.model.TransactionHeader
 import com.jj.maymay.model.UnitType
 import com.jj.maymay.view.components.CategoryDropdown
 import com.jj.maymay.view.components.ItemsFormatList
 import com.jj.maymay.view.components.UnitTypeDropdown
 import com.jj.maymay.view.navigation.Routes
 
+@SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable 
 fun AddItemScreen(
@@ -37,12 +37,25 @@ fun AddItemScreen(
     navController: NavHostController
 ) {
     var itemState by remember { mutableStateOf(TransactionItem()) }
-    val activeItemList = viewModel.activeItems
-    //TODO MVP completed, work on this screen, I need to add the edit and remove logic and the the viewModel Exposed as a read-only StateFlow to the UI layer
+    val activeItemList by viewModel.activeItems.collectAsStateWithLifecycle()
+    var isEdited by remember { mutableStateOf(false) }
+
+    //TODO WHY i AM GETTING DUPLICATED RECORS WHEN i SAVE A RECORD THAT HAS BEEN UPDATED, WHY THE SIZE OF THE LIST IS LESS ONE????
 
     // We use local string states for numbers to avoid issues with decimal points while typing
-    var quantityText by remember { mutableStateOf(itemState.quantity.toString()) }
-    var priceText by remember { mutableStateOf(itemState.pricePerUnit.toString()) }
+    var quantityText by remember { mutableStateOf("") }
+    var priceText by remember { mutableStateOf("") }
+
+    // Initialize text fields when itemState changes (e.g., when editing)
+    remember(itemState) {
+        if (quantityText != itemState.quantity.toString() && !isEdited) {
+             quantityText = if (itemState.quantity == 0.0) "" else itemState.quantity.toString()
+        }
+        if (priceText != itemState.pricePerUnit.toString() && !isEdited) {
+             priceText = if (itemState.pricePerUnit == 0.0) "" else itemState.pricePerUnit.toString()
+        }
+        true
+    }
 
     Column(
         modifier = Modifier
@@ -84,9 +97,18 @@ fun AddItemScreen(
             value = quantityText,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             onValueChange = { newValue ->
-                quantityText = newValue
-                val doubleValue = newValue.toDoubleOrNull() ?: 0.0
-                itemState = itemState.copy(quantity = doubleValue)
+                if (newValue.isEmpty() || newValue.all { it.isDigit() || it == '.' }) {
+                    if (newValue.count { it == '.' } <= 1) {
+                        quantityText = newValue
+                        val doubleValue = newValue.toDoubleOrNull() ?: 0.0
+                        itemState = itemState.copy(quantity = doubleValue)
+                    }
+                }
+            },
+            modifier = Modifier.onFocusChanged { focusState ->
+                if (focusState.isFocused && (quantityText == "0.0" || quantityText == "0")) {
+                    quantityText = ""
+                }
             }
         )
         FormTextField(
@@ -94,9 +116,18 @@ fun AddItemScreen(
             value = priceText,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             onValueChange = { newValue ->
-                priceText = newValue
-                val doubleValue = newValue.toDoubleOrNull() ?: 0.0
-                itemState = itemState.copy(pricePerUnit = doubleValue)
+                if (newValue.isEmpty() || newValue.all { it.isDigit() || it == '.' }) {
+                    if (newValue.count { it == '.' } <= 1) {
+                        priceText = newValue
+                        val doubleValue = newValue.toDoubleOrNull() ?: 0.0
+                        itemState = itemState.copy(pricePerUnit = doubleValue)
+                    }
+                }
+            },
+            modifier = Modifier.onFocusChanged { focusState ->
+                if (focusState.isFocused && (priceText == "0.0" || priceText == "0")) {
+                    priceText = ""
+                }
             }
         )
 
@@ -106,7 +137,7 @@ fun AddItemScreen(
             horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
             Button( onClick = {
-                if(viewModel.activeItems.isEmpty()){
+                if(activeItemList.isEmpty()){
                     navController.navigate(Routes.HOME_SCREEN)
                 } else {
                     navController.popBackStack()
@@ -115,15 +146,20 @@ fun AddItemScreen(
                 Text(text = "Cancel")
             }
             Button(onClick = {
-                // 1. Add the current state to the ViewModel
-                viewModel.addItem(itemState)
+                if (isEdited) {
+                    viewModel.updateItem(itemState)
+                } else {
+                    // 1. Add the current state to the ViewModel
+                    viewModel.addItemToTheList(itemState)
+                }
                 // Clear local state for a fresh item
                 itemState = TransactionItem()
-                quantityText = "0.0"
-                priceText = "0.0"
-                println("Current list size: ${viewModel.activeItems.size}")
+                quantityText = ""
+                priceText = ""
+                isEdited = false
+                println("Current list size: ${activeItemList.size}")
             }) {
-                Text("Add more")
+                Text(text = if (isEdited) "Update " else "Add")
             }
             Button( onClick = {navController.navigate(Routes.CONFIRM_TRANSACTION_SCREEN)}) {
                 Text(text = "Finish")
@@ -146,7 +182,13 @@ fun AddItemScreen(
                 ItemsFormatList(
                     itemName = item.itemName,
                     subTotal = "$${String.format("%.2f", item.subtotal)}",
-                    onDismissRequest = {}
+                    onDelete = { viewModel.removeItemFromTheList(item) },
+                    onEdit = {
+                        isEdited = true
+                        itemState = item
+                        quantityText = item.quantity.toString()
+                        priceText = item.pricePerUnit.toString()
+                    }
                 )
                 }
             }

@@ -10,18 +10,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.jj.maymay.viewModel.TransactionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ItemsFormatList(
-    viewModel: TransactionViewModel,
     itemName: String,
     subTotal: String,
-    onDismissRequest: () -> Unit
+    onDelete: () -> Unit,
+    onEdit: () -> Unit
 ) {
     var openDialog by remember { mutableStateOf(false) }
-    var itemsInTheList = viewModel.activeItems
 
     if (openDialog) {
         AlertDialog(
@@ -29,8 +27,8 @@ fun ItemsFormatList(
             title = { Text(text = "Remove Item") },
             text = { Text(text = "Are you sure you want to remove '$itemName' from the list?") },
             confirmButton = {
-                TextButton(onClick = {
-                    onDismissRequest()
+                TextButton(onClick = { 
+                    onDelete()
                     openDialog = false
                 }) {
                     Text("Remove", color = MaterialTheme.colorScheme.error)
@@ -77,7 +75,7 @@ fun ItemsFormatList(
             )
 
             Row {
-                IconButton(onClick = { /* TODO: Implement Edit */ }) {
+                IconButton(onClick = { onEdit() }) {
                     Icon(
                         imageVector = Icons.Default.Edit,
                         contentDescription = "Edit",
