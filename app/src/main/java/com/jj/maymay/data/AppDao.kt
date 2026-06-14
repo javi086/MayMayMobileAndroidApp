@@ -1,25 +1,49 @@
 package com.jj.maymay.data
 import androidx.room.*
 import com.jj.maymay.model.BusinessBudget
+import com.jj.maymay.model.TransactionHeader
+import com.jj.maymay.model.TransactionItem
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AppDao {
 
-    // --- Budget Operations ---
+    /************************************
+    *       Budget Operations
+    ************************************/
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBudget(budget: BusinessBudget)
 
     @Query("SELECT * FROM budget_table WHERE id = 1")
     fun getBudget(): Flow<BusinessBudget>
 
-    // --- Transaction Operations ---
+    /************************************
+     *  Transaction Header Operations
+     ************************************/
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertTransaction(transaction: Transaction)
+    suspend fun insertTransaction(transaction: TransactionHeader):Long
 
-    @Query("SELECT * FROM transaction_table ORDER BY date DESC")
-    fun getAllTransactions(): Flow<List<Transaction>>
+    @Query("SELECT * FROM transaction_header ORDER BY date DESC")
+    fun getAllTransactions(): Flow<List<TransactionHeader>>
 
     @Delete
-    suspend fun deleteTransaction(transaction: Transaction)
+    suspend fun deleteTransaction(transaction: TransactionHeader)
+
+    @Query("SELECT * FROM transaction_header WHERE id = :id")
+    fun getTransactionById(id: Long): Flow<TransactionHeader?>
+
+
+    /************************************
+     *  Transaction Item Operations
+     ************************************/
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertTransactionItem(item: TransactionItem)
+
+    @Query("SELECT * FROM transaction_items WHERE transactionId = :transactionId")
+    fun getItemsForTransactionById(transactionId: Long): Flow<List<TransactionItem>>
+
+    @Delete
+    suspend fun deleteTransactionItem(item: TransactionItem)
+
 }
